@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>STORE_NODE // ŠTEFAN BOHUMEL — SECURITY TOOLS, APIS &amp; CUSTOM BUILDS</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        background: "#0d0d0d",
+                        surface: "#131313",
+                        "surface-container": "#1a1a1a",
+                        "surface-container-low": "#161616",
+                        "on-background": "#e2e2e2",
+                        "on-surface": "#e2e2e2",
+                        "on-surface-variant": "#b9caca",
+                        "accent-cyan": "#00f5ff",
+                        "accent-gold": "#ffcc00",
+                        "accent-emerald": "#00ff88",
+                        "primary-container": "#00f5ff",
+                        "on-primary": "#002021",
+                        error: "#ffb4ab",
+                    },
+                    fontFamily: {
+                        "headline-xl": ["Anton"],
+                        "headline-lg": ["Anton"],
+                        "label-caps": ["Space Mono"],
+                        "code-sm": ["Space Mono"],
+                        "body-md": ["JetBrains Mono"],
+                    },
+                    animation: {
+                        'glitch-fast': 'glitch 0.4s cubic-bezier(.25,.46,.45,.94) infinite',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        glitch: {
+                            '0%': { transform: 'translate(0)', textShadow: '-2px 0 #ff00c1, 2px 0 #00fff9' },
+                            '25%': { transform: 'translate(-1px, 1px)' },
+                            '50%': { transform: 'translate(1px, -1px)' },
+                            '75%': { transform: 'translate(-1px, -1px)' },
+                            '100%': { transform: 'translate(0)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 18px rgba(0, 245, 255, 0.2)' },
+                            '50%': { boxShadow: '0 0 34px rgba(0, 245, 255, 0.45)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #0d0d0d;
+            color: #e2e2e2;
+            overflow-x: clip;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(0, 245, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 245, 255, 0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.07) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.035;
+            pointer-events: none;
+            z-index: 101;
+        }
+
+        .glass-card {
+            background: rgba(17, 17, 17, 0.72);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(0, 245, 255, 0.38);
+            background: rgba(24, 24, 24, 0.88);
+            box-shadow: 0 14px 36px -12px rgba(0, 245, 255, 0.16);
+        }
+
+        .flagship-card {
+            background: linear-gradient(165deg, rgba(22, 26, 29, 0.92) 0%, rgba(12, 13, 15, 0.96) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 245, 255, 0.22);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .flagship-card:hover {
+            border-color: rgba(0, 245, 255, 0.75);
+            transform: translateY(-3px);
+            box-shadow: 0 22px 50px -14px rgba(0, 245, 255, 0.22);
+        }
+
+        .filter-pill-active {
+            background-color: #00f5ff !important;
+            color: #002021 !important;
+            border-color: #00f5ff !important;
+            box-shadow: 0 0 16px rgba(0, 245, 255, 0.35);
+            font-weight: 700;
+        }
+
+        .chip-btn {
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(226, 226, 226, 0.8);
+        }
+        .chip-btn:hover {
+            border-color: rgba(0, 245, 255, 0.55);
+            color: #ffffff;
+            background: rgba(0, 245, 255, 0.08);
+        }
+        .chip-btn.is-selected {
+            border-color: #00f5ff;
+            background: rgba(0, 245, 255, 0.16);
+            color: #00f5ff;
+            box-shadow: 0 0 14px rgba(0, 245, 255, 0.22);
+            font-weight: 700;
+        }
+        .chip-btn-gold.is-selected {
+            border-color: #ffcc00;
+            background: rgba(255, 204, 0, 0.15);
+            color: #ffcc00;
+            box-shadow: 0 0 14px rgba(255, 204, 0, 0.22);
+            font-weight: 700;
+        }
+
+        /* Avatar Stage Glow & Holographic Pedestal */
+        .avatar-stage-shell {
+            position: relative;
+            background: radial-gradient(ellipse 68% 60% at 50% 56%, rgba(0, 245, 255, 0.11) 0%, rgba(13, 13, 13, 0.0) 70%);
+        }
+        .holo-pedestal {
+            position: absolute;
+            bottom: 2%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 72%;
+            height: 36px;
+            background: radial-gradient(ellipse at center, rgba(0, 245, 255, 0.32) 0%, rgba(0, 245, 255, 0.08) 45%, transparent 72%);
+            border-radius: 50%;
+            filter: blur(4px);
+            pointer-events: none;
+        }
+        .avatar-media {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            transition: opacity 0.22s ease;
+            filter: drop-shadow(0 0 26px rgba(0, 245, 255, 0.14));
+        }
+
+        /* Animated laser pointer connector from avatar hand -> configurator */
+        .guide-beam {
+            height: 2px;
+            background: linear-gradient(90deg, rgba(0, 245, 255, 0.9), rgba(0, 245, 255, 0.15));
+            box-shadow: 0 0 12px rgba(0, 245, 255, 0.7);
+            transform-origin: left center;
+            transform: scaleX(0);
+            opacity: 0;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.4s ease 0.25s;
+        }
+        .guide-beam.active {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+
+        .panel-transition {
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .focus-ring:focus-visible {
+            outline: 2px solid #00f5ff;
+            outline-offset: 3px;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            background-color: transparent;
+            --poster-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background selection:bg-accent-cyan selection:text-black">
+<div class="grid-overlay"></div>
+<div class="scanlines"></div>
+<div class="noise-overlay"></div>
+
+<!-- Top Navigation -->
+<nav class="fixed top-0 left-0 w-full z-[150] border-b border-white/10 bg-background/85 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 h-20 flex justify-between items-center gap-4">
+        <a aria-label="Home: ŠTEFAN BOHUMEL" class="font-headline-lg text-2xl tracking-tighter text-white hover:animate-glitch-fast cursor-pointer focus-ring px-1" href="index.html">ŠTEFAN BOHUMEL</a>
+        <div class="flex gap-4 sm:gap-8 md:gap-10 items-center text-[10px] sm:text-xs font-label-caps tracking-widest">
+            <a class="text-white/70 hover:text-white transition-colors focus-ring" href="index.html">MATRIX (.env)</a>
+            <a class="text-white/70 hover:text-white transition-colors focus-ring" href="showcase.html">SHOWCASE</a>
+            <a class="text-accent-cyan border-b border-accent-cyan pb-1 focus-ring" href="store.html">STORE</a>
+            <a class="text-white/70 hover:text-white transition-colors focus-ring" href="contact.html">CONTACT</a>
+        </div>
+        <div class="hidden lg:flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-accent-emerald shadow-[0_0_8px_#00ff88] animate-pulse"></span>
+            <span class="font-code-sm text-[10px] text-white/60 tracking-widest uppercase">STORE_ONLINE // 15 TOOLS</span>
+        </div>
+    </div>
+</nav>
+
+<main class="relative z-10 pt-28 pb-24 max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
+
+    <!-- HERO HEADER -->
+    <header class="mb-14 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 mb-4 border border-accent-cyan/30 bg-accent-cyan/5 text-accent-cyan font-code-sm text-[10px] tracking-[0.25em] uppercase">
+            <span class="w-1.5 h-1.5 bg-accent-cyan animate-pulse"></span>
+            LOCAL-FIRST SECURITY STUDIOS &bull; CLOUD PAY-PER-EVENT APIS &bull; CUSTOM ENGINEERING
+        </div>
+        <h1 class="font-headline-xl text-5xl sm:text-7xl md:text-[92px] leading-[0.92] tracking-tight text-white mb-4">
+            <span class="text-white drop-shadow-[0_0_18px_rgba(0,245,255,0.4)]">[COMMAND</span>
+            <span class="text-transparent [text-shadow:_-1px_-1px_0_#00f5ff,_1px_-1px_0_#00f5ff,_-1px_1px_0_#00f5ff,_1px_1px_0_#00f5ff]">_STORE]</span>
+        </h1>
+        <p class="font-body-md text-white/70 text-xs sm:text-sm max-w-3xl mx-auto leading-relaxed mb-6">
+            Test every security engine live in your browser on Apify before purchasing the 100% offline full-source studio on Gumroad or Contra.
+            Zero subscriptions, deterministic outputs, CI/CD &amp; MCP ready.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+            <a class="px-5 py-2.5 bg-accent-cyan text-black font-code-sm text-xs font-bold uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_20px_rgba(0,245,255,0.3)] focus-ring" href="#flagship-section">
+                FLAGSHIP STUDIOS (2)
+            </a>
+            <a class="px-5 py-2.5 border border-white/20 bg-white/5 text-white font-code-sm text-xs uppercase tracking-widest hover:border-accent-cyan hover:text-accent-cyan transition-all focus-ring" href="#cloud-apis-section">
+                APIFY APIS &amp; MCP (15)
+            </a>
+            <button class="px-5 py-2.5 border border-accent-gold/50 bg-accent-gold/10 text-accent-gold font-code-sm text-xs font-bold uppercase tracking-widest hover:bg-accent-gold hover:text-black transition-all focus-ring" id="hero-custom-jump" type="button">
+                NEED A CUSTOM BUILD? ↓
+            </button>
+        </div>
+    </header>
+
+    <!-- 01 // FLAGSHIP OFFLINE SECURITY STUDIOS -->
+    <section class="mb-20" id="flagship-section">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 border-b border-white/10 pb-4">
+            <div>
+                <h2 class="font-headline-lg text-3xl text-white flex items-center gap-3 tracking-wide">
+                    <span class="text-accent-cyan text-sm font-code-sm">01/</span> FLAGSHIP_OFFLINE_STUDIOS
+                </h2>
+                <p class="font-code-sm text-[11px] text-white/50 mt-1">100% local execution for private &amp; NDA codebases — plus instant free cloud demos on Apify.</p>
+            </div>
+            <span class="font-code-sm text-[10px] text-accent-emerald uppercase tracking-widest border border-accent-emerald/30 bg-accent-emerald/5 px-3 py-1 self-start sm:self-auto">
+                TRY LIVE DEMO FIRST // ZERO BLIND BUYING
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- PRODUCT 1: ShipGate PRO -->
+            <article class="flagship-card rounded-sm overflow-hidden flex flex-col">
+                <div class="relative aspect-[16/9] bg-black overflow-hidden border-b border-white/10">
+                    <img alt="ShipGate PRO Pre-Launch Security Studio Dashboard" class="w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-500" loading="lazy" src="assets/shipgate_preview.png">
+                    <div class="absolute top-3 left-3 flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 bg-black/85 border border-accent-cyan/50 text-accent-cyan font-code-sm text-[10px] font-bold uppercase tracking-widest">APPSEC // SAAS &amp; AI</span>
+                        <span class="px-2.5 py-1 bg-black/85 border border-accent-emerald/50 text-accent-emerald font-code-sm text-[10px] uppercase tracking-widest">30 CHECKS // &lt;50MS</span>
+                    </div>
+                    <div class="absolute bottom-3 right-3 px-3 py-1 bg-black/90 border border-accent-gold/60 text-accent-gold font-code-sm text-xs font-bold">
+                        $59 INDIE / $119 AGENCY &bull; $0.49 CLOUD
+                    </div>
+                </div>
+                <div class="p-6 sm:p-7 flex flex-col flex-grow">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <h3 class="font-headline-lg text-2xl sm:text-3xl text-white tracking-wide uppercase">ShipGate PRO</h3>
+                        <span class="font-code-sm text-[10px] text-white/40 uppercase tracking-widest shrink-0">v1.0 // LOCAL + CLOUD</span>
+                    </div>
+                    <p class="font-body-md text-white/75 text-xs sm:text-[13px] leading-relaxed mb-5">
+                        Deterministic pre-launch security &amp; auto-fix studio for Next.js, Supabase RLS, Firebase, Stripe webhooks, Prisma, FastAPI, and OpenAI/Anthropic apps (built with Cursor, Lovable, Bolt, v0).
+                    </p>
+                    <ul class="space-y-2 font-code-sm text-[11px] text-white/70 mb-6 flex-grow">
+                        <li class="flex gap-2"><span class="text-accent-cyan font-bold">_</span><span>0–100 Ship Score &amp; Verdict across 6 security domains with zero LLM hallucinations.</span></li>
+                        <li class="flex gap-2"><span class="text-accent-cyan font-bold">_</span><span>Generates Auto-Fix Packs (Supabase RLS SQL migrations, headers patches, 1-click AI Fix Prompts).</span></li>
+                        <li class="flex gap-2"><span class="text-accent-cyan font-bold">_</span><span>SARIF 2.1.0 CI gate + White-Label Client HTML/PDF reports + full Python source code.</span></li>
+                    </ul>
+                    <div class="space-y-2.5 pt-4 border-t border-white/10">
+                        <a class="w-full py-3 px-4 bg-accent-cyan text-black font-code-sm text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-white transition-all shadow-[0_0_20px_rgba(0,245,255,0.22)] focus-ring" href="https://apify.com/ramirez911/shipgate-saas-security-auditor-api" rel="noopener noreferrer" target="_blank">
+                            <span>TRY FREE LIVE DEMO / CLOUD API ($0.49)</span>
+                            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                        </a>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <a class="py-2.5 px-3 border border-accent-gold/50 bg-accent-gold/10 text-accent-gold font-code-sm text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-accent-gold hover:text-black transition-all focus-ring" href="https://czechaieu.gumroad.com/l/shipgate-pro" rel="noopener noreferrer" target="_blank">
+                                <span>BUY OFFLINE — GUMROAD ($59)</span>
+                            </a>
+                            <a class="py-2.5 px-3 border border-white/20 bg-white/5 text-white font-code-sm text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-accent-cyan hover:text-accent-cyan transition-all focus-ring" href="https://contra.com/products/FgPCk5mu-ship-gate-pro-local-pre-launch-security-and-auto-fix-studio" rel="noopener noreferrer" target="_blank">
+                                <span>BUY ON CONTRA ↗</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- PRODUCT 2: Audit Engine PRO -->
+            <article class="flagship-card rounded-sm overflow-hidden flex flex-col">
+                <div class="relative aspect-[16/9] bg-black overflow-hidden border-b border-white/10">
+                    <img alt="Audit Engine PRO Solidity and DeFi Security Audit Platform" class="w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-500" loading="lazy" src="assets/audit_engine_preview.png">
+                    <div class="absolute top-3 left-3 flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 bg-black/85 border border-accent-emerald/50 text-accent-emerald font-code-sm text-[10px] font-bold uppercase tracking-widest">SOLIDITY // DEFI AUDIT</span>
+                        <span class="px-2.5 py-1 bg-black/85 border border-accent-cyan/50 text-accent-cyan font-code-sm text-[10px] uppercase tracking-widest">LAYERS 0–7 // 26 EVM CHAINS</span>
+                    </div>
+                    <div class="absolute bottom-3 right-3 px-3 py-1 bg-black/90 border border-accent-gold/60 text-accent-gold font-code-sm text-xs font-bold">
+                        $149 ONE-TIME &bull; $1.99 CLOUD
+                    </div>
+                </div>
+                <div class="p-6 sm:p-7 flex flex-col flex-grow">
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <h3 class="font-headline-lg text-2xl sm:text-3xl text-white tracking-wide uppercase">Audit Engine PRO</h3>
+                        <span class="font-code-sm text-[10px] text-white/40 uppercase tracking-widest shrink-0">LAYERS 0–7 // LOCAL + CLOUD</span>
+                    </div>
+                    <p class="font-body-md text-white/75 text-xs sm:text-[13px] leading-relaxed mb-5">
+                        Local-first Solidity &amp; DeFi smart contract security engine combining Slither AST, 24 deep accounting detectors, ERC-7201 storage matrices, Halmos SMT, and automated Foundry exploit PoCs.
+                    </p>
+                    <ul class="space-y-2 font-code-sm text-[11px] text-white/70 mb-6 flex-grow">
+                        <li class="flex gap-2"><span class="text-accent-emerald font-bold">_</span><span>Audits public GitHub/Foundry repos, verified explorer contracts (26 EVM chains), or inline Solidity.</span></li>
+                        <li class="flex gap-2"><span class="text-accent-emerald font-bold">_</span><span>Detects ERC-4626 share inflation, dual-accounting desync, stale oracles, proxy takeover &amp; cross-chain drift.</span></li>
+                        <li class="flex gap-2"><span class="text-accent-emerald font-bold">_</span><span>Layer 5 auto-refutation eliminates false positives; offline suite adds Layer 4 Foundry PoCs &amp; full source.</span></li>
+                    </ul>
+                    <div class="space-y-2.5 pt-4 border-t border-white/10">
+                        <a class="w-full py-3 px-4 bg-accent-cyan text-black font-code-sm text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-white transition-all shadow-[0_0_20px_rgba(0,245,255,0.22)] focus-ring" href="https://apify.com/ramirez911/solidity-defi-smart-contract-auditor-api" rel="noopener noreferrer" target="_blank">
+                            <span>TRY FREE DEFI DEMO / CLOUD API ($1.99)</span>
+                            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                        </a>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <a class="py-2.5 px-3 border border-accent-gold/50 bg-accent-gold/10 text-accent-gold font-code-sm text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-accent-gold hover:text-black transition-all focus-ring" href="https://czechaieu.gumroad.com/l/audit-engine-pro" rel="noopener noreferrer" target="_blank">
+                                <span>BUY OFFLINE — GUMROAD ($149)</span>
+                            </a>
+                            <a class="py-2.5 px-3 border border-white/20 bg-white/5 text-white font-code-sm text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-accent-cyan hover:text-accent-cyan transition-all focus-ring" href="https://contra.com/products/7oeEBMx6-audit-engine-pro-local-solidity-audit-and-smtfoundry-platform" rel="noopener noreferrer" target="_blank">
+                                <span>BUY ON CONTRA ↗</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 02 // CLOUD APIS, APIFY ACTORS & OPEN-SOURCE MATRIX -->
+    <section class="mb-24" id="cloud-apis-section">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6 border-b border-white/10 pb-5">
+            <div>
+                <h2 class="font-headline-lg text-3xl text-white flex items-center gap-3 tracking-wide">
+                    <span class="text-accent-gold text-sm font-code-sm">02/</span> CLOUD_APIS_&_MCP_CATALOG
+                </h2>
+                <p class="font-code-sm text-[11px] text-white/50 mt-1">14 browserless production Apify Store Actors (Pay-Per-Event + MCP ready) &amp; 1 open-source CLI.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <div class="flex flex-wrap gap-1.5" id="catalog-filters">
+                    <button class="filter-pill-active px-3 py-1.5 border border-white/15 font-code-sm text-[10px] uppercase tracking-widest transition-all" data-cat="ALL" type="button">ALL [15]</button>
+                    <button class="px-3 py-1.5 border border-white/15 bg-white/5 text-white/75 hover:border-accent-cyan font-code-sm text-[10px] uppercase tracking-widest transition-all" data-cat="SECURITY" type="button">SECURITY [3]</button>
+                    <button class="px-3 py-1.5 border border-white/15 bg-white/5 text-white/75 hover:border-accent-cyan font-code-sm text-[10px] uppercase tracking-widest transition-all" data-cat="LEADS" type="button">B2B LEADS [5]</button>
+                    <button class="px-3 py-1.5 border border-white/15 bg-white/5 text-white/75 hover:border-accent-cyan font-code-sm text-[10px] uppercase tracking-widest transition-all" data-cat="COMPLIANCE" type="button">EU / KYB [2]</button>
+                    <button class="px-3 py-1.5 border border-white/15 bg-white/5 text-white/75 hover:border-accent-cyan font-code-sm text-[10px] uppercase tracking-widest transition-all" data-cat="AI_RAG" type="button">AI / RAG &amp; SEO [5]</button>
+                </div>
+                <input aria-label="Search APIs and tools" class="bg-black/60 border border-white/15 px-3 py-1.5 font-code-sm text-[11px] text-white placeholder-white/30 focus:border-accent-cyan focus:ring-0 rounded-none w-full sm:w-52" id="catalog-search" placeholder="FILTER // NAME OR TAG..." type="text">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="catalog-grid"></div>
+    </section>
+
+    <!-- 03 // INTERACTIVE SCROLL-DRIVEN 3D AVATAR & CUSTOM BUILD CONFIGURATOR -->
+    <section class="relative mb-10" id="custom-build-section">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4 border-b border-white/10 pb-4">
+            <div>
+                <h2 class="font-headline-lg text-3xl text-white flex items-center gap-3 tracking-wide">
+                    <span class="text-accent-cyan text-sm font-code-sm">03/</span> CUSTOM_BUILD_TERMINAL
+                </h2>
+                <p class="font-code-sm text-[11px] text-white/50 mt-1">Scroll down to approach &bull; Click to unlock the interactive project configurator &amp; send your spec directly.</p>
+            </div>
+            <div class="flex items-center gap-2 font-code-sm text-[10px] text-accent-cyan/80">
+                <span class="w-2 h-2 rounded-full bg-accent-cyan animate-pulse"></span>
+                <span id="stage-telemetry-label">SCROLL_APPROACH: 0%</span>
+            </div>
+        </div>
+
+        <!-- Scroll Track Container (desktop sticky scroll choreography; compact responsive layout on small screens) -->
+        <div class="relative lg:min-h-[165vh]" id="avatar-scroll-track">
+            <div class="lg:sticky lg:top-24 glass-card border-accent-cyan/25 rounded-sm p-5 sm:p-8 lg:p-10 overflow-hidden">
+                <!-- Subtle HUD corner markers -->
+                <div class="absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-accent-cyan/60 pointer-events-none"></div>
+                <div class="absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-accent-cyan/60 pointer-events-none"></div>
+                <div class="absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-accent-cyan/60 pointer-events-none"></div>
+                <div class="absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-accent-cyan/60 pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-[540px] lg:min-h-[610px]">
+                    <!-- LEFT COLUMN: Interactive Transparent Avatar Stage (Scroll Walk -> Open Arms -> Point Right + Optional 3D GLB Orbit) -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <div class="avatar-stage-shell w-full max-w-[430px] aspect-[3/4] relative mx-auto select-none" id="avatar-stage">
+                            <div class="holo-pedestal"></div>
+
+                            <!-- Instant Transparent Poster (visible before video loads or on reduced motion) -->
+                            <img alt="Štefan Bohumel 3D Avatar in Suit" class="avatar-media z-[1]" id="avatar-poster-img" src="assets/avatar_kf1.png">
+
+                            <!-- VIDEO 1: Scroll-Scrubbed Walk Closer -> Open Arms (VP9 Transparent Alpha + MP4 Fallback) -->
+                            <video aria-label="3D Avatar approaching and opening arms" class="avatar-media z-[2] opacity-0" id="avatar-walk-video" muted playsinline preload="auto">
+                                <source src="assets/avatar_walk_open.webm" type="video/webm">
+                                <source src="assets/avatar_walk_open.mp4" type="video/mp4">
+                            </video>
+
+                            <!-- VIDEO 2: Click-Triggered Seamless Gesture Shift -> Pointing Right (60fps VP9 Alpha + MP4 Fallback) -->
+                            <video aria-label="3D Avatar gesturing right toward custom configurator" class="avatar-media z-[3] opacity-0 pointer-events-none" id="avatar-point-video" muted playsinline preload="auto">
+                                <source src="assets/avatar_point_right.webm" type="video/webm">
+                                <source src="assets/avatar_point_right.mp4" type="video/mp4">
+                            </video>
+
+                            <!-- OPTIONAL TRUE 3D ORBIT MESH MODE (lazy-loaded on click only!) -->
+                            <div class="absolute inset-0 z-[4] hidden bg-black/40 backdrop-blur-sm border border-accent-cyan/30 rounded-sm" id="avatar-glb-wrap">
+                                <model-viewer
+                                    alt="Štefan Bohumel Interactive 3D Avatar"
+                                    auto-rotate
+                                    auto-rotate-delay="0"
+                                    camera-controls
+                                    camera-orbit="0deg 82deg 2.6m"
+                                    environment-image="neutral"
+                                    exposure="1.15"
+                                    id="avatar-glb-viewer"
+                                    interaction-prompt="auto"
+                                    rotation-per-second="18deg"
+                                    shadow-intensity="0.8"
+                                    touch-action="pan-y"
+                                ></model-viewer>
+                                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/80 border border-accent-cyan/40 font-code-sm text-[9px] text-accent-cyan uppercase tracking-widest pointer-events-none">
+                                    DRAG TO ORBIT 360° // SCROLL TO ZOOM
+                                </div>
+                            </div>
+
+                            <!-- Stage Controls Overlay -->
+                            <div class="absolute top-2 left-2 right-2 z-[5] flex justify-between items-center pointer-events-none">
+                                <span class="px-2 py-0.5 bg-black/75 border border-white/15 font-code-sm text-[9px] text-white/70 uppercase tracking-widest" id="avatar-pose-badge">POSE: STANDING_DISTANT</span>
+                                <div class="flex gap-1.5 pointer-events-auto">
+                                    <button class="px-2 py-0.5 bg-black/80 border border-white/20 hover:border-accent-cyan text-white/80 hover:text-accent-cyan font-code-sm text-[9px] uppercase tracking-wider transition-all hidden" id="reset-pose-btn" title="Replay welcoming pose" type="button">
+                                        ↺ RESET
+                                    </button>
+                                    <button class="px-2 py-0.5 bg-black/80 border border-accent-cyan/40 hover:bg-accent-cyan hover:text-black text-accent-cyan font-code-sm text-[9px] font-bold uppercase tracking-wider transition-all" id="toggle-3d-btn" title="Inspect interactive 3D .GLB mesh" type="button">
+                                        3D MESH
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Animated Laser Beam aligning his pointing hand to right panel (desktop) -->
+                            <div class="hidden lg:block absolute right-[-20px] top-[44.5%] w-[56px] z-[6] pointer-events-none">
+                                <div class="guide-beam" id="hand-guide-beam"></div>
+                            </div>
+                        </div>
+
+                        <!-- Scroll Progress Indicator Bar under avatar -->
+                        <div class="w-full max-w-[340px] mt-3">
+                            <div class="flex justify-between font-code-sm text-[9px] text-white/40 uppercase tracking-widest mb-1">
+                                <span>DISTANT</span>
+                                <span class="text-accent-cyan" id="scroll-progress-pct">0%</span>
+                                <span>INTERACTIVE</span>
+                            </div>
+                            <div class="h-1 bg-white/10 w-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-accent-cyan via-accent-emerald to-accent-gold transition-all duration-100" id="scroll-progress-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: State 1 (Prompt) -> State 2 (Interactive Custom Build Filter & Email Dispatch) -->
+                    <div class="lg:col-span-7 relative">
+
+                        <!-- STATE 1: Welcome / Didn't Find Your Product? -->
+                        <div class="panel-transition space-y-6" id="custom-intro-panel">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 bg-accent-gold/10 border border-accent-gold/40 text-accent-gold font-code-sm text-[10px] uppercase tracking-widest">
+                                <span class="w-1.5 h-1.5 bg-accent-gold animate-pulse"></span>
+                                ON-DEMAND ARCHITECT // DIRECT DELIVERY
+                            </div>
+                            <h3 class="font-headline-lg text-4xl sm:text-5xl text-white leading-[0.98] tracking-wide uppercase">
+                                DIDN'T FIND THE EXACT PRODUCT?
+                                <span class="block text-accent-cyan mt-1">LET'S BUILD IT CUSTOM FOR YOU.</span>
+                            </h3>
+                            <p class="font-body-md text-white/75 text-xs sm:text-sm leading-relaxed max-w-xl">
+                                Need a tailored security scanner, autonomous AI agent, custom Apify Actor, Solidity/DeFi audit tool, Python/Java backend, or full-stack SaaS MVP?
+                                Click below to configure your exact stack, scope, and timeline in 15 seconds — your structured brief lands directly in my inbox.
+                            </p>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                                <div class="p-3 bg-white/[0.03] border border-white/10 font-code-sm text-[10px]">
+                                    <div class="text-accent-cyan font-bold mb-0.5">PYTHON / AI</div>
+                                    <div class="text-white/50">FastAPI, MCP, Bots</div>
+                                </div>
+                                <div class="p-3 bg-white/[0.03] border border-white/10 font-code-sm text-[10px]">
+                                    <div class="text-accent-gold font-bold mb-0.5">WEB / SAAS</div>
+                                    <div class="text-white/50">Next.js, Supabase</div>
+                                </div>
+                                <div class="p-3 bg-white/[0.03] border border-white/10 font-code-sm text-[10px]">
+                                    <div class="text-accent-emerald font-bold mb-0.5">WEB3 / DEFI</div>
+                                    <div class="text-white/50">Solidity, Rust, dApps</div>
+                                </div>
+                                <div class="p-3 bg-white/[0.03] border border-white/10 font-code-sm text-[10px]">
+                                    <div class="text-accent-cyan font-bold mb-0.5">JAVA / APIS</div>
+                                    <div class="text-white/50">Backend &amp; Scrapers</div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <button class="px-7 py-4 bg-accent-cyan text-black font-code-sm text-xs sm:text-sm font-bold uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_28px_rgba(0,245,255,0.35)] flex items-center gap-2.5 focus-ring group" id="open-configurator-btn" type="button">
+                                    <span>CONFIGURE CUSTOM PRODUCT</span>
+                                    <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </button>
+                                <span class="font-code-sm text-[10px] text-white/45 uppercase tracking-wider">Direct to Bohumel911@gmail.com &bull; Reply &lt;24h</span>
+                            </div>
+                        </div>
+
+                        <!-- STATE 2: Interactive Filter & Configurator Form (revealed when avatar points right!) -->
+                        <div class="panel-transition hidden opacity-0 translate-x-4" id="custom-configurator-panel">
+                            <form class="space-y-5" data-netlify="true" id="custom-build-form" method="POST" name="custom-build-request" netlify-honeypot="bot-field">
+                                <input name="form-name" type="hidden" value="custom-build-request">
+                                <p class="hidden"><label>Don't fill this out: <input name="bot-field"></label></p>
+                                <input id="hidden-categories" name="selected_categories" type="hidden" value="">
+                                <input id="hidden-scope" name="selected_scope" type="hidden" value="Fast MVP / Prototype">
+                                <input id="hidden-budget" name="selected_budget" type="hidden" value="$500 - $1,500">
+                                <input id="hidden-timeline" name="selected_timeline" type="hidden" value="1 Month">
+                                <input id="hidden-compiled-spec" name="compiled_spec" type="hidden" value="">
+
+                                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                    <div>
+                                        <span class="font-code-sm text-[10px] text-accent-cyan uppercase tracking-widest">INTERACTIVE_SPEC_BUILDER // v1.0</span>
+                                        <h3 class="font-headline-lg text-2xl text-white uppercase tracking-wide">Select What You Want Built</h3>
+                                    </div>
+                                    <span class="font-code-sm text-[10px] text-accent-emerald uppercase tracking-widest" id="config-form-status">READY</span>
+                                </div>
+
+                                <!-- 1. Project Type (Multi-select) -->
+                                <div>
+                                    <label class="block font-code-sm text-[10px] text-accent-cyan uppercase tracking-widest mb-2">
+                                        01 // WHAT ARE WE BUILDING? <span class="text-white/40">(pick one or more)</span>
+                                    </label>
+                                    <div class="flex flex-wrap gap-2" id="cat-chips">
+                                        <button class="chip-btn is-selected px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="Python App / Automation" type="button">Python App / Automation</button>
+                                        <button class="chip-btn px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="Web / Full-Stack SaaS" type="button">Web / Full-Stack SaaS</button>
+                                        <button class="chip-btn px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="Smart Contract / DeFi / dApp" type="button">Smart Contract / DeFi / dApp</button>
+                                        <button class="chip-btn px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="AI Agent / MCP Server" type="button">AI Agent / MCP Server</button>
+                                        <button class="chip-btn px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="Security Audit & Hardening" type="button">Security Audit &amp; Hardening</button>
+                                        <button class="chip-btn px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="Java / Backend API" type="button">Java / Backend API</button>
+                                        <button class="chip-btn px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="Custom Scraper / Apify Actor" type="button">Custom Scraper / Apify Actor</button>
+                                        <button class="chip-btn px-3 py-1.5 font-code-sm text-[11px] rounded-sm" data-val="Generative AI / 3D Pipeline" type="button">Generative AI / 3D Pipeline</button>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Scope (Single-select) -->
+                                <div>
+                                    <label class="block font-code-sm text-[10px] text-accent-gold uppercase tracking-widest mb-2">
+                                        02 // DELIVERY SCOPE
+                                    </label>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="scope-chips">
+                                        <button class="chip-btn chip-btn-gold is-selected px-2.5 py-2 font-code-sm text-[10px] text-center rounded-sm" data-val="Fast MVP / Prototype" type="button">Fast MVP / Prototype</button>
+                                        <button class="chip-btn chip-btn-gold px-2.5 py-2 font-code-sm text-[10px] text-center rounded-sm" data-val="Production Full App" type="button">Production Full App</button>
+                                        <button class="chip-btn chip-btn-gold px-2.5 py-2 font-code-sm text-[10px] text-center rounded-sm" data-val="Audit & Fix Repo" type="button">Audit &amp; Fix Repo</button>
+                                        <button class="chip-btn chip-btn-gold px-2.5 py-2 font-code-sm text-[10px] text-center rounded-sm" data-val="API / Automation Script" type="button">API / Script</button>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Budget & Timeline -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block font-code-sm text-[10px] text-white/60 uppercase tracking-widest mb-2">03 // BUDGET RANGE</label>
+                                        <div class="flex flex-wrap gap-1.5" id="budget-chips">
+                                            <button class="chip-btn px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="< $500" type="button">&lt; $500</button>
+                                            <button class="chip-btn is-selected px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="$500 - $1,500" type="button">$500–$1.5k</button>
+                                            <button class="chip-btn px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="$1,500 - $5,000" type="button">$1.5k–$5k</button>
+                                            <button class="chip-btn px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="$5,000+" type="button">$5k+</button>
+                                            <button class="chip-btn px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="Need Estimate" type="button">Estimate</button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block font-code-sm text-[10px] text-white/60 uppercase tracking-widest mb-2">04 // TIMELINE</label>
+                                        <div class="flex flex-wrap gap-1.5" id="timeline-chips">
+                                            <button class="chip-btn px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="ASAP (< 2 weeks)" type="button">ASAP (&lt;2w)</button>
+                                            <button class="chip-btn is-selected px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="1 Month" type="button">1 Month</button>
+                                            <button class="chip-btn px-2.5 py-1 font-code-sm text-[10px] rounded-sm" data-val="Flexible" type="button">Flexible</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Live Spec Preview Box -->
+                                <div class="p-3 bg-black/70 border border-accent-cyan/25 font-code-sm text-[10px] text-white/75 leading-relaxed">
+                                    <div class="text-accent-cyan text-[9px] uppercase tracking-widest mb-1">[ LIVE_SPEC_SUMMARY ]</div>
+                                    <div id="live-spec-preview"></div>
+                                </div>
+
+                                <!-- 4. Contact Fields -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <input class="bg-black/60 border border-white/15 px-3 py-2.5 font-code-sm text-xs text-white placeholder-white/35 focus:border-accent-cyan focus:ring-0 rounded-none" id="client-name" name="client_name" placeholder="YOUR NAME / TEAM *" required type="text">
+                                    <input class="bg-black/60 border border-white/15 px-3 py-2.5 font-code-sm text-xs text-white placeholder-white/35 focus:border-accent-cyan focus:ring-0 rounded-none" id="client-email" name="client_email" placeholder="YOUR EMAIL *" required type="email">
+                                </div>
+                                <textarea class="w-full bg-black/60 border border-white/15 px-3 py-2.5 font-code-sm text-xs text-white placeholder-white/35 focus:border-accent-cyan focus:ring-0 rounded-none" id="client-notes" name="project_notes" placeholder="SHORT BRIEF / GOAL / REPO LINK (OPTIONAL)..." rows="2"></textarea>
+
+                                <!-- Submit + Direct Email Fallback -->
+                                <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                                    <button class="flex-1 py-3.5 px-5 bg-accent-cyan text-black font-code-sm text-xs font-bold uppercase tracking-widest hover:bg-white transition-all shadow-[0_0_24px_rgba(0,245,255,0.3)] flex items-center justify-center gap-2 focus-ring" id="config-submit-btn" type="submit">
+                                        <span id="config-submit-text">TRANSMIT CUSTOM SPEC TO EMAIL</span>
+                                        <span class="material-symbols-outlined text-[16px]">send</span>
+                                    </button>
+                                    <a class="py-3.5 px-4 border border-white/20 bg-white/5 text-white/80 hover:border-accent-gold hover:text-accent-gold font-code-sm text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all focus-ring" href="mailto:Bohumel911@gmail.com" id="direct-mailto-link">
+                                        <span>OPEN MAIL APP</span>
+                                        <span class="material-symbols-outlined text-[15px]">mail</span>
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Floating Bottom-Right Quick Jump Badge (auto-hides once user reaches Custom Build Stage) -->
+<button aria-label="Jump to Custom Build Configurator" class="fixed bottom-5 right-5 z-[140] flex items-center gap-3 pl-2 pr-4 py-2 bg-black/90 border border-accent-cyan/60 hover:border-accent-cyan shadow-[0_0_24px_rgba(0,245,255,0.28)] backdrop-blur-md transition-all duration-300 group focus-ring" id="floating-custom-cta" type="button">
+    <img alt="Custom Build Avatar" class="w-10 h-10 object-cover object-top rounded-sm border border-accent-cyan/40 bg-[#0d0d0d]" src="assets/avatar_open_arms.png">
+    <div class="text-left">
+        <div class="font-code-sm text-[9px] text-accent-cyan uppercase tracking-widest leading-none mb-1">CUSTOM BUILD?</div>
+        <div class="font-code-sm text-[11px] text-white font-bold leading-none group-hover:text-accent-cyan transition-colors">Configure Brief ↓</div>
+    </div>
+</button>
+
+<!-- Footer -->
+<footer class="border-t border-white/10 py-10 bg-background relative z-10">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="font-code-sm text-white/50 text-[11px] tracking-widest">
+            [STORE_NODE]: DIRECT_DISTRIB // © 2026 ŠTEFAN BOHUMEL
+        </div>
+        <div class="flex flex-wrap gap-5 font-code-sm text-[10px] uppercase tracking-widest text-white/50">
+            <a class="hover:text-accent-cyan transition-colors" href="https://apify.com/ramirez911" target="_blank">APIFY STORE ↗</a>
+            <a class="hover:text-accent-gold transition-colors" href="https://czechaieu.gumroad.com" target="_blank">GUMROAD ↗</a>
+            <a class="hover:text-accent-cyan transition-colors" href="https://contra.com/stefan_bohumel_6aml7jz0" target="_blank">CONTRA ↗</a>
+            <a class="hover:text-white transition-colors" href="https://github.com/Ra9mirez11" target="_blank">GITHUB ↗</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+// ============================================================================
+// 1. CLOUD APIs & MCP CATALOG DATA (14 Apify Store Actors + 1 Open-Source CLI)
+// ============================================================================
+const CATALOG_ITEMS = [
+    {
+        name: "ShipGate SaaS Security Auditor API",
+        cat: "SECURITY",
+        price: "$0.49 / repo",
+        badge: "FREE DEMO",
+        desc: "30 deterministic pre-launch checks for Next.js, Supabase RLS, Stripe, Firebase & AI apps + optional Auto-Fix Pack.",
+        url: "https://apify.com/ramirez911/shipgate-saas-security-auditor-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["Next.js", "Supabase RLS", "SARIF", "MCP"]
+    },
+    {
+        name: "Solidity & DeFi Smart Contract Auditor",
+        cat: "SECURITY",
+        price: "$1.99 / audit",
+        badge: "FREE DEMO",
+        desc: "Slither AST + 24 DeFi accounting detectors, ERC-7201 storage matrix & Layer 5 refutation across 26 EVM chains.",
+        url: "https://apify.com/ramirez911/solidity-defi-smart-contract-auditor-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["Solidity", "DeFi", "Slither", "MCP"]
+    },
+    {
+        name: "RepoXray (npx rxray)",
+        cat: "SECURITY",
+        price: "FREE / MIT",
+        badge: "OPEN SOURCE",
+        desc: "Zero-dependency TypeScript CLI & web scanner for .mcp.json configs, secret leaks, OSV CVEs & LLM context bloat.",
+        url: "https://github.com/Ra9mirez11/repoxray",
+        cta: "VIEW GITHUB ↗",
+        tags: ["CLI", "npm", "OSV", "MCP Security"]
+    },
+    {
+        name: "Multi-ATS Hiring Signal & Jobs API",
+        cat: "LEADS",
+        price: "$1.50 / 1k",
+        badge: "APIFY API",
+        desc: "Browserless hiring signals and structured job postings from Greenhouse, Ashby, Lever, Workable & SmartRecruiters.",
+        url: "https://apify.com/ramirez911/multi-ats-hiring-signal-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["B2B Leads", "ATS", "Hiring Intent"]
+    },
+    {
+        name: "B2B Domain Contact & Tech-Stack Enricher",
+        cat: "LEADS",
+        price: "$3.00 / 1k",
+        badge: "APIFY API",
+        desc: "Extract verified decision-maker contacts, DNS/MX mail providers, tech stack, and social profiles from any domain list.",
+        url: "https://apify.com/ramirez911/b2b-domain-tech-contact-enricher",
+        cta: "RUN ON APIFY ↗",
+        tags: ["Domains", "Tech Stack", "Enrichment"]
+    },
+    {
+        name: "Google Ads Transparency & Ad-Spend API",
+        cat: "LEADS",
+        price: "$1.50 / 1k",
+        badge: "APIFY API",
+        desc: "Scrape active Google Ads creatives, advertiser domains, regions, and ad-spend activity signals without a browser.",
+        url: "https://apify.com/ramirez911/google-ads-transparency-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["Ads Intel", "Competitor", "B2B"]
+    },
+    {
+        name: "Shopify & E-Commerce B2B Lead Enricher",
+        cat: "LEADS",
+        price: "$3.50 / 1k",
+        badge: "APIFY API",
+        desc: "Storefront tech detection, installed Shopify apps, product catalog count, pricing currency, and owner contacts.",
+        url: "https://apify.com/ramirez911/ecommerce-store-b2b-lead-enricher",
+        cta: "RUN ON APIFY ↗",
+        tags: ["Shopify", "E-Commerce", "SaaS Leads"]
+    },
+    {
+        name: "SEC Form D Startup Funding Leads API",
+        cat: "LEADS",
+        price: "$4.00 / 1k",
+        badge: "APIFY API",
+        desc: "Live SEC EDGAR Form D private capital raises with executive names, amount raised, industry, and filing dates.",
+        url: "https://apify.com/ramirez911/startup-funding-sec-form-d-leads-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["VC Funding", "SEC EDGAR", "Founders"]
+    },
+    {
+        name: "EU TED Public Procurement Tenders API",
+        cat: "COMPLIANCE",
+        price: "$2.50 / 1k",
+        badge: "EU GOV DATA",
+        desc: "Structured European Union public tenders from TED with CPV codes, budgets, buyer details, and deadlines.",
+        url: "https://apify.com/ramirez911/eu-ted-public-tenders-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["EU Tenders", "GovTech", "Procurement"]
+    },
+    {
+        name: "EU Company KYB Verifier (VIES, ARES, LEI)",
+        cat: "COMPLIANCE",
+        price: "$2.50 / 1k",
+        badge: "KYB / VAT",
+        desc: "Live EU VIES VAT validation, Czech ARES business registry lookup, and GLEIF LEI corporate identity verification.",
+        url: "https://apify.com/ramirez911/eu-vat-lei-company-validator-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["VIES VAT", "ARES", "GLEIF LEI"]
+    },
+    {
+        name: "Bulk Email Validator & Catch-All Verifier",
+        cat: "AI_RAG",
+        price: "$0.50 / 1k",
+        badge: "DELIVERABILITY",
+        desc: "Syntax, live DNS MX servers, SPF/DMARC security, gateway fingerprinting, disposable & role-account detection.",
+        url: "https://apify.com/ramirez911/bulk-email-validator-verifier-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["MX / SPF", "DMARC", "Email Hygiene"]
+    },
+    {
+        name: "Telegram Channel Search & Posts Scraper",
+        cat: "AI_RAG",
+        price: "$0.50 / 1k",
+        badge: "NO LOGIN",
+        desc: "Public Telegram channel posts with views, subscriber counts, timestamps, links, hashtags, and media URLs.",
+        url: "https://apify.com/ramirez911/telegram-channel-posts-search-scraper",
+        cta: "RUN ON APIFY ↗",
+        tags: ["Telegram", "OSINT", "RAG"]
+    },
+    {
+        name: "Reddit Search, Posts & Comments RAG API",
+        cat: "AI_RAG",
+        price: "$1.00 / 1k",
+        badge: "LLM MARKDOWN",
+        desc: "Fast Reddit archive search returning full threads, comments, scores, authors, and clean LLM/RAG Markdown.",
+        url: "https://apify.com/ramirez911/reddit-search-posts-comments-scraper",
+        cta: "RUN ON APIFY ↗",
+        tags: ["Reddit", "RAG", "Market Research"]
+    },
+    {
+        name: "Academic Research MCP (OpenAlex/PubMed/arXiv)",
+        cat: "AI_RAG",
+        price: "$1.00 / 1k",
+        badge: "MCP SERVER",
+        desc: "Deduplicated scientific papers with abstracts, citation counts, DOI/PMID/arXiv IDs, and Open-Access PDF links.",
+        url: "https://apify.com/ramirez911/academic-research-pubmed-arxiv-mcp",
+        cta: "RUN ON APIFY ↗",
+        tags: ["PubMed", "arXiv", "OpenAlex", "MCP"]
+    },
+    {
+        name: "PageSpeed Lighthouse & Technical SEO API",
+        cat: "AI_RAG",
+        price: "$1.00 / 1k",
+        badge: "SEO AUDIT",
+        desc: "0–100 technical SEO score, TTFB ms, meta & H1/H2 structure, JSON-LD schemas, missing alts, and sitemap checks.",
+        url: "https://apify.com/ramirez911/pagespeed-lighthouse-seo-audit-api",
+        cta: "RUN ON APIFY ↗",
+        tags: ["SEO", "TTFB", "JSON-LD"]
+    }
+];
+
+let activeCatalogCat = "ALL";
+const catalogGrid = document.getElementById("catalog-grid");
+const catalogSearch = document.getElementById("catalog-search");
+
+function renderCatalog() {
+    const q = (catalogSearch.value || "").trim().toLowerCase();
+    const filtered = CATALOG_ITEMS.filter(item => {
+        const catOk = activeCatalogCat === "ALL" || item.cat === activeCatalogCat;
+        const textOk = !q || (item.name + " " + item.desc + " " + item.tags.join(" ")).toLowerCase().includes(q);
+        return catOk && textOk;
+    });
+
+    if (!filtered.length) {
+        catalogGrid.innerHTML = `<div class="col-span-full p-8 text-center border border-white/10 font-code-sm text-xs text-white/50">NO MATCHING TOOLS FOR "${q.replace(/</g, "&lt;")}" — SCROLL DOWN TO REQUEST A CUSTOM BUILD.</div>`;
+        return;
+    }
+
+    catalogGrid.innerHTML = filtered.map(item => `
+        <article class="glass-card p-5 rounded-sm flex flex-col justify-between gap-4">
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <span class="px-2 py-0.5 bg-white/5 border border-white/15 font-code-sm text-[9px] text-accent-cyan uppercase tracking-widest">${item.badge}</span>
+                    <span class="font-code-sm text-xs font-bold text-accent-gold">${item.price}</span>
+                </div>
+                <h3 class="font-headline-lg text-lg text-white tracking-wide uppercase leading-snug mb-2">${item.name}</h3>
+                <p class="font-body-md text-white/65 text-[11.5px] leading-relaxed mb-3">${item.desc}</p>
+                <div class="flex flex-wrap gap-1.5">
+                    ${item.tags.map(t => `<span class="px-1.5 py-0.5 bg-black/60 border border-white/10 font-code-sm text-[9px] text-white/55">${t}</span>`).join("")}
+                </div>
+            </div>
+            <a class="mt-1 py-2 px-3 border border-accent-cyan/35 bg-accent-cyan/5 hover:bg-accent-cyan hover:text-black text-accent-cyan font-code-sm text-[10px] font-bold uppercase tracking-widest text-center transition-all focus-ring" href="${item.url}" rel="noopener noreferrer" target="_blank">${item.cta}</a>
+        </article>
+    `).join("");
+}
+
+document.querySelectorAll("#catalog-filters button").forEach(btn => {
+    btn.addEventListener("click", () => {
+        activeCatalogCat = btn.dataset.cat;
+        document.querySelectorAll("#catalog-filters button").forEach(b => {
+            b.classList.remove("filter-pill-active");
+            b.classList.add("bg-white/5", "text-white/75");
+        });
+        btn.classList.add("filter-pill-active");
+        btn.classList.remove("bg-white/5", "text-white/75");
+        renderCatalog();
+    });
+});
+catalogSearch.addEventListener("input", renderCatalog);
+renderCatalog();
+
+// ============================================================================
+// 2. SCROLL-DRIVEN 3D AVATAR CHOREOGRAPHY + CLICK GESTURE TRANSITION + 3D GLB
+// ============================================================================
+(function initAvatarStage() {
+    const scrollTrack = document.getElementById("avatar-scroll-track");
+    const walkVideo = document.getElementById("avatar-walk-video");
+    const pointVideo = document.getElementById("avatar-point-video");
+    const posterImg = document.getElementById("avatar-poster-img");
+    const glbWrap = document.getElementById("avatar-glb-wrap");
+    const glbViewer = document.getElementById("avatar-glb-viewer");
+    const poseBadge = document.getElementById("avatar-pose-badge");
+    const progressBar = document.getElementById("scroll-progress-bar");
+    const progressPct = document.getElementById("scroll-progress-pct");
+    const telemetryLabel = document.getElementById("stage-telemetry-label");
+    const guideBeam = document.getElementById("hand-guide-beam");
+
+    const introPanel = document.getElementById("custom-intro-panel");
+    const configPanel = document.getElementById("custom-configurator-panel");
+    const openConfigBtn = document.getElementById("open-configurator-btn");
+    const resetPoseBtn = document.getElementById("reset-pose-btn");
+    const toggle3dBtn = document.getElementById("toggle-3d-btn");
+    const floatingCta = document.getElementById("floating-custom-cta");
+    const heroCustomJump = document.getElementById("hero-custom-jump");
+
+    let stageMode = "SCROLL"; // "SCROLL" | "POINTING" | "GLB"
+    let walkReady = false;
+    let targetProgress = 0;
+    let smoothProgress = 0;
+    let glbLoaded = false;
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function markWalkReady() {
+        if (walkReady) return;
+        walkReady = true;
+        if (stageMode === "SCROLL") {
+            walkVideo.style.opacity = "1";
+            posterImg.style.opacity = "0";
+            try { walkVideo.currentTime = Math.min(walkVideo.duration || 5, smoothProgress * (walkVideo.duration || 5)); } catch (_) {}
+        }
+    }
+
+    walkVideo.addEventListener("loadeddata", markWalkReady);
+    walkVideo.addEventListener("canplay", markWalkReady);
+    if (walkVideo.readyState >= 2) markWalkReady();
+
+    // Preload compact 1.5MB walk video into a RAM Blob URL so scroll-scrubbing seeks instantaneously with zero Range-request lag
+    (function preloadWalkBlob() {
+        const supportsWebmVp9 = typeof walkVideo.canPlayType === "function" && walkVideo.canPlayType('video/webm; codecs="vp9"') !== "";
+        const srcUrl = supportsWebmVp9 ? "assets/avatar_walk_open.webm" : "assets/avatar_walk_open.mp4";
+        fetch(srcUrl)
+            .then(r => r.ok ? r.blob() : null)
+            .then(blob => {
+                if (!blob) return;
+                const blobUrl = URL.createObjectURL(blob);
+                walkVideo.src = blobUrl;
+                walkVideo.load();
+            })
+            .catch(() => {});
+    })();
+
+    // Compute normalized 0..1 progress as user scrolls through #avatar-scroll-track
+    function computeScrollProgress() {
+        const rect = scrollTrack.getBoundingClientRect();
+        const vh = window.innerHeight;
+        // Start moving slightly before section hits top; reach 1.0 when sticky frame settles cleanly
+        const totalTravel = Math.max(260, rect.height - vh * 0.85);
+        const passed = (vh * 0.65) - rect.top;
+        return Math.max(0, Math.min(1, passed / totalTravel));
+    }
+
+    function updateFloatingCtaVisibility() {
+        const rect = scrollTrack.getBoundingClientRect();
+        const inCustomZone = rect.top < window.innerHeight * 0.7;
+        floatingCta.style.opacity = inCustomZone ? "0" : "1";
+        floatingCta.style.pointerEvents = inCustomZone ? "none" : "auto";
+        floatingCta.style.transform = inCustomZone ? "translateY(14px)" : "translateY(0)";
+    }
+
+    function tick() {
+        updateFloatingCtaVisibility();
+
+        if (stageMode === "SCROLL") {
+            targetProgress = prefersReducedMotion ? 1 : computeScrollProgress();
+            smoothProgress += (targetProgress - smoothProgress) * 0.14;
+            if (Math.abs(targetProgress - smoothProgress) < 0.001) smoothProgress = targetProgress;
+
+            const pct = Math.round(smoothProgress * 100);
+            progressBar.style.width = pct + "%";
+            progressPct.textContent = pct + "%";
+            telemetryLabel.textContent = pct >= 92 ? "AVATAR_READY // AWAITING_SELECTION" : `SCROLL_APPROACH: ${pct}%`;
+
+            if (pct < 25) {
+                poseBadge.textContent = "POSE: STANDING_DISTANT";
+            } else if (pct < 82) {
+                poseBadge.textContent = "POSE: APPROACHING_CLOSER";
+            } else {
+                poseBadge.textContent = "POSE: OPEN_ARMS_INVITE";
+            }
+
+            if (walkReady && walkVideo.duration && !walkVideo.seeking) {
+                const desiredTime = Math.min(walkVideo.duration - 0.02, Math.max(0, smoothProgress * (walkVideo.duration - 0.02)));
+                if (Math.abs(walkVideo.currentTime - desiredTime) > 0.03) {
+                    walkVideo.currentTime = desiredTime;
+                }
+            } else if (!walkReady && smoothProgress > 0.7) {
+                posterImg.src = "assets/avatar_open_arms.png";
+            }
+        }
+        requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // Trigger State 2: Avatar shifts gesture -> points right -> Configurator panel slides open!
+    function activateCustomConfigurator() {
+        if (stageMode === "GLB") {
+            glbWrap.classList.add("hidden");
+            toggle3dBtn.textContent = "3D MESH";
+        }
+        stageMode = "POINTING";
+        poseBadge.textContent = "POSE: POINTING_TO_FILTER";
+        telemetryLabel.textContent = "SPEC_BUILDER // ACTIVE";
+        progressBar.style.width = "100%";
+        progressPct.textContent = "100%";
+        resetPoseBtn.classList.remove("hidden");
+
+        // Seamlessly play Clip 2 (Open Arms -> Point Right at 60fps transparent WebM)
+        if (!prefersReducedMotion) {
+            pointVideo.style.opacity = "1";
+            pointVideo.currentTime = 0;
+            walkVideo.style.opacity = "0";
+            posterImg.style.opacity = "0";
+            const p = pointVideo.play();
+            if (p && typeof p.catch === "function") {
+                p.catch(() => {
+                    posterImg.src = "assets/avatar_point_right.png";
+                    posterImg.style.opacity = "1";
+                    pointVideo.style.opacity = "0";
+                });
+            }
+        } else {
+            posterImg.src = "assets/avatar_point_right.png";
+            posterImg.style.opacity = "1";
+            walkVideo.style.opacity = "0";
+            pointVideo.style.opacity = "0";
+        }
+
+        // Crossfade Right Column: Intro -> Interactive Filter & Form
+        introPanel.classList.add("opacity-0", "-translate-x-4");
+        setTimeout(() => {
+            introPanel.classList.add("hidden");
+            configPanel.classList.remove("hidden");
+            requestAnimationFrame(() => {
+                configPanel.classList.remove("opacity-0", "translate-x-4");
+                guideBeam.classList.add("active");
+            });
+        }, 220);
+    }
+
+    function resetToWelcomePose() {
+        if (stageMode === "GLB") {
+            glbWrap.classList.add("hidden");
+            toggle3dBtn.textContent = "3D MESH";
+        }
+        stageMode = "SCROLL";
+        smoothProgress = 1;
+        targetProgress = 1;
+        guideBeam.classList.remove("active");
+        resetPoseBtn.classList.add("hidden");
+
+        pointVideo.pause();
+        pointVideo.style.opacity = "0";
+        if (walkReady) {
+            walkVideo.currentTime = Math.max(0, (walkVideo.duration || 5) - 0.04);
+            walkVideo.style.opacity = "1";
+            posterImg.style.opacity = "0";
+        } else {
+            posterImg.src = "assets/avatar_open_arms.png";
+            posterImg.style.opacity = "1";
+        }
+
+        configPanel.classList.add("opacity-0", "translate-x-4");
+        setTimeout(() => {
+            configPanel.classList.add("hidden");
+            introPanel.classList.remove("hidden");
+            requestAnimationFrame(() => {
+                introPanel.classList.remove("opacity-0", "-translate-x-4");
+            });
+        }, 200);
+    }
+
+    // Optional True 3D .GLB Inspector Toggle (lazy-loads 9.5 MB mesh ONLY if user clicks!)
+    toggle3dBtn.addEventListener("click", () => {
+        if (glbWrap.classList.contains("hidden")) {
+            if (!glbLoaded) {
+                glbViewer.setAttribute("src", "assets/avatar_3d.glb");
+                glbLoaded = true;
+            }
+            glbWrap.classList.remove("hidden");
+            toggle3dBtn.textContent = "VIDEO MODE";
+            poseBadge.textContent = "MODE: 3D_GLB_ORBIT";
+        } else {
+            glbWrap.classList.add("hidden");
+            toggle3dBtn.textContent = "3D MESH";
+            poseBadge.textContent = stageMode === "POINTING" ? "POSE: POINTING_TO_FILTER" : "POSE: OPEN_ARMS_INVITE";
+        }
+    });
+
+    openConfigBtn.addEventListener("click", activateCustomConfigurator);
+    resetPoseBtn.addEventListener("click", resetToWelcomePose);
+
+    function smoothJumpToCustomStage() {
+        const rect = scrollTrack.getBoundingClientRect();
+        // Scroll straight to the bottom end of the sticky track so he walks in cleanly and stops with open arms
+        const targetY = window.scrollY + rect.top + Math.max(0, scrollTrack.offsetHeight - window.innerHeight * 0.92);
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+    floatingCta.addEventListener("click", smoothJumpToCustomStage);
+    heroCustomJump.addEventListener("click", smoothJumpToCustomStage);
+})();
+
+// ============================================================================
+// 3. INTERACTIVE CONFIGURATOR STATE & NETLIFY FORMS EMAIL DISPATCH
+// ============================================================================
+(function initConfigurator() {
+    const selectedCats = new Set(["Python App / Automation"]);
+    let selectedScope = "Fast MVP / Prototype";
+    let selectedBudget = "$500 - $1,500";
+    let selectedTimeline = "1 Month";
+
+    const previewEl = document.getElementById("live-spec-preview");
+    const hCats = document.getElementById("hidden-categories");
+    const hScope = document.getElementById("hidden-scope");
+    const hBudget = document.getElementById("hidden-budget");
+    const hTimeline = document.getElementById("hidden-timeline");
+    const hSpec = document.getElementById("hidden-compiled-spec");
+    const mailtoLink = document.getElementById("direct-mailto-link");
+
+    function syncSpec() {
+        const catsList = selectedCats.size ? Array.from(selectedCats).join(", ") : "Custom Software (TBD)";
+        const summaryText = `BUILD: ${catsList} | SCOPE: ${selectedScope} | BUDGET: ${selectedBudget} | TIMELINE: ${selectedTimeline}`;
+        previewEl.innerHTML =
+            `<span class="text-white/95">BUILD:</span> <span class="text-accent-cyan">${catsList}</span><br>` +
+            `<span class="text-white/95">SCOPE:</span> <span class="text-accent-gold">${selectedScope}</span> &bull; ` +
+            `<span class="text-white/95">BUDGET:</span> ${selectedBudget} &bull; ` +
+            `<span class="text-white/95">TIMELINE:</span> ${selectedTimeline}`;
+
+        hCats.value = catsList;
+        hScope.value = selectedScope;
+        hBudget.value = selectedBudget;
+        hTimeline.value = selectedTimeline;
+        hSpec.value = summaryText;
+
+        const subj = encodeURIComponent(`[CUSTOM BUILD BRIEF] ${catsList}`);
+        const notesVal = (document.getElementById("client-notes").value || "").trim();
+        const body = encodeURIComponent(
+            `Hello Štefan,\n\nI configured a custom build brief on your Store:\n\n` +
+            `- Build Type: ${catsList}\n- Scope: ${selectedScope}\n- Budget: ${selectedBudget}\n- Timeline: ${selectedTimeline}\n` +
+            (notesVal ? `\nNotes:\n${notesVal}\n` : `\nNotes:\n[Add short details here]\n`)
+        );
+        mailtoLink.href = `mailto:Bohumel911@gmail.com?subject=${subj}&body=${body}`;
+    }
+
+    // Multi-select categories
+    document.querySelectorAll("#cat-chips button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const val = btn.dataset.val;
+            if (selectedCats.has(val) && selectedCats.size > 1) {
+                selectedCats.delete(val);
+                btn.classList.remove("is-selected");
+            } else {
+                selectedCats.add(val);
+                btn.classList.add("is-selected");
+            }
+            syncSpec();
+        });
+    });
+
+    // Single-select helper
+    function bindSingleGroup(containerId, onSelect) {
+        document.querySelectorAll(`#${containerId} button`).forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(`#${containerId} button`).forEach(b => b.classList.remove("is-selected"));
+                btn.classList.add("is-selected");
+                onSelect(btn.dataset.val);
+                syncSpec();
+            });
+        });
+    }
+
+    bindSingleGroup("scope-chips", v => { selectedScope = v; });
+    bindSingleGroup("budget-chips", v => { selectedBudget = v; });
+    bindSingleGroup("timeline-chips", v => { selectedTimeline = v; });
+    document.getElementById("client-notes").addEventListener("input", syncSpec);
+    syncSpec();
+
+    // Netlify Forms submission (same proven flow as contact.html)
+    const form = document.getElementById("custom-build-form");
+    const statusEl = document.getElementById("config-form-status");
+    const submitText = document.getElementById("config-submit-text");
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        syncSpec();
+        statusEl.textContent = "TRANSMITTING...";
+        statusEl.className = "font-code-sm text-[10px] text-accent-gold uppercase tracking-widest animate-pulse";
+        submitText.textContent = "SENDING BRIEF...";
+
+        const formData = new FormData(form);
+        fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(formData).toString()
+        })
+        .then(res => {
+            if (res.ok) {
+                statusEl.textContent = "BRIEF_DELIVERED // REPLY <24H";
+                statusEl.className = "font-code-sm text-[10px] text-accent-emerald uppercase tracking-widest";
+                submitText.textContent = "SPEC SENT — THANK YOU!";
+                form.reset();
+                syncSpec();
+            } else {
+                throw new Error("HTTP " + res.status);
+            }
+        })
+        .catch(() => {
+            statusEl.textContent = "USE DIRECT MAIL BUTTON →";
+            statusEl.className = "font-code-sm text-[10px] text-error uppercase tracking-widest";
+            submitText.textContent = "RETRY OR CLICK 'OPEN MAIL APP'";
+        });
+    });
+})();
+</script>
+</body>
+</html>
