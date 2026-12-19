@@ -212,6 +212,27 @@
             background-color: transparent;
             --poster-color: transparent;
         }
+        .core-stage-bg-cyan {
+            background: radial-gradient(circle at 50% 45%, rgba(0, 245, 255, 0.22) 0%, rgba(5, 16, 20, 0.94) 62%, #050505 100%);
+        }
+        .core-stage-bg-emerald {
+            background: radial-gradient(circle at 50% 45%, rgba(0, 255, 136, 0.18) 0%, rgba(16, 20, 14, 0.94) 62%, #050505 100%);
+        }
+        .core-toggle-btn {
+            transition: all 0.2s ease;
+        }
+        .core-toggle-btn.is-active {
+            background: #00f5ff;
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 0 12px rgba(0, 245, 255, 0.45);
+        }
+        .core-toggle-btn.is-active-emerald {
+            background: #00ff88;
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
+        }
     </style>
 </head>
 <body class="bg-background text-on-background selection:bg-accent-cyan selection:text-black">
@@ -282,13 +303,41 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <!-- PRODUCT 1: ShipGate PRO -->
             <article class="flagship-card rounded-sm overflow-hidden flex flex-col">
-                <div class="relative aspect-[16/9] bg-black overflow-hidden border-b border-white/10">
-                    <img alt="ShipGate PRO Pre-Launch Security Studio Dashboard" class="w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-500" loading="lazy" src="assets/shipgate_preview.png">
-                    <div class="absolute top-3 left-3 flex flex-wrap gap-2">
-                        <span class="px-2.5 py-1 bg-black/85 border border-accent-cyan/50 text-accent-cyan font-code-sm text-[10px] font-bold uppercase tracking-widest">APPSEC // SAAS &amp; AI</span>
-                        <span class="px-2.5 py-1 bg-black/85 border border-accent-emerald/50 text-accent-emerald font-code-sm text-[10px] uppercase tracking-widest">30 CHECKS // &lt;50MS</span>
+                <div class="relative aspect-[16/9] bg-black overflow-hidden border-b border-white/10 flagship-media-box" data-accent="cyan" data-product="shipgate">
+                    <img alt="ShipGate PRO Pre-Launch Security Studio Dashboard" class="flagship-ui-img w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-500" loading="lazy" src="assets/shipgate_preview.png">
+                    <div class="flagship-core-wrap absolute inset-0 hidden core-stage-bg-cyan">
+                        <model-viewer
+                            alt="ShipGate PRO Interactive 3D Collector Core"
+                            auto-rotate
+                            auto-rotate-delay="0"
+                            camera-controls
+                            camera-orbit="20deg 76deg 132%"
+                            class="w-full h-full"
+                            data-glb="assets/vfx/shipgate_core.glb"
+                            environment-image="neutral"
+                            exposure="1.2"
+                            field-of-view="34deg"
+                            interaction-prompt="auto"
+                            poster="assets/vfx/shipgate_core.webp"
+                            rotation-per-second="22deg"
+                            shadow-intensity="0.85"
+                            touch-action="pan-y"
+                        ></model-viewer>
+                        <div class="absolute bottom-3 left-3 px-2.5 py-1 bg-black/80 border border-accent-cyan/40 font-code-sm text-[9px] text-accent-cyan uppercase tracking-widest pointer-events-none">
+                            DRAG TO ORBIT 360° // 3D CORE
+                        </div>
                     </div>
-                    <div class="absolute bottom-3 right-3 px-3 py-1 bg-black/90 border border-accent-gold/60 text-accent-gold font-code-sm text-xs font-bold">
+                    <div class="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none z-10">
+                        <span class="px-2.5 py-1 bg-black/85 border border-accent-cyan/50 text-accent-cyan font-code-sm text-[10px] font-bold uppercase tracking-widest">APPSEC // SAAS &amp; AI</span>
+                        <span class="hidden sm:inline-block px-2.5 py-1 bg-black/85 border border-accent-emerald/50 text-accent-emerald font-code-sm text-[10px] uppercase tracking-widest">30 CHECKS // &lt;50MS</span>
+                    </div>
+                    <div aria-label="ShipGate preview mode" class="absolute top-3 right-3 z-20 flex border border-accent-cyan/50 bg-black/85 backdrop-blur-sm overflow-hidden" role="group">
+                        <button class="core-toggle-btn is-active px-2.5 py-1 font-code-sm text-[9px] uppercase tracking-widest text-white/80 hover:text-white cursor-pointer" data-mode="ui" type="button">UI</button>
+                        <button class="core-toggle-btn px-2.5 py-1 font-code-sm text-[9px] uppercase tracking-widest text-accent-cyan hover:text-white cursor-pointer flex items-center gap-1" data-mode="3d" type="button">
+                            <span class="material-symbols-outlined text-[12px]">deployed_code</span>3D CORE
+                        </button>
+                    </div>
+                    <div class="absolute bottom-3 right-3 px-3 py-1 bg-black/90 border border-accent-gold/60 text-accent-gold font-code-sm text-xs font-bold pointer-events-none z-10">
                         $59 INDIE / $119 AGENCY &bull; $0.49 CLOUD
                     </div>
                 </div>
@@ -324,13 +373,41 @@
 
             <!-- PRODUCT 2: Audit Engine PRO -->
             <article class="flagship-card rounded-sm overflow-hidden flex flex-col">
-                <div class="relative aspect-[16/9] bg-black overflow-hidden border-b border-white/10">
-                    <img alt="Audit Engine PRO Solidity and DeFi Security Audit Platform" class="w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-500" loading="lazy" src="assets/audit_engine_preview.png">
-                    <div class="absolute top-3 left-3 flex flex-wrap gap-2">
-                        <span class="px-2.5 py-1 bg-black/85 border border-accent-emerald/50 text-accent-emerald font-code-sm text-[10px] font-bold uppercase tracking-widest">SOLIDITY // DEFI AUDIT</span>
-                        <span class="px-2.5 py-1 bg-black/85 border border-accent-cyan/50 text-accent-cyan font-code-sm text-[10px] uppercase tracking-widest">LAYERS 0–7 // 26 EVM CHAINS</span>
+                <div class="relative aspect-[16/9] bg-black overflow-hidden border-b border-white/10 flagship-media-box" data-accent="emerald" data-product="audit-engine">
+                    <img alt="Audit Engine PRO Solidity and DeFi Security Audit Platform" class="flagship-ui-img w-full h-full object-cover object-top hover:scale-[1.02] transition-transform duration-500" loading="lazy" src="assets/audit_engine_preview.png">
+                    <div class="flagship-core-wrap absolute inset-0 hidden core-stage-bg-emerald">
+                        <model-viewer
+                            alt="Audit Engine PRO Interactive 3D Collector Core"
+                            auto-rotate
+                            auto-rotate-delay="0"
+                            camera-controls
+                            camera-orbit="-20deg 76deg 132%"
+                            class="w-full h-full"
+                            data-glb="assets/vfx/audit_engine_core.glb"
+                            environment-image="neutral"
+                            exposure="1.2"
+                            field-of-view="34deg"
+                            interaction-prompt="auto"
+                            poster="assets/vfx/audit_engine_core.webp"
+                            rotation-per-second="22deg"
+                            shadow-intensity="0.85"
+                            touch-action="pan-y"
+                        ></model-viewer>
+                        <div class="absolute bottom-3 left-3 px-2.5 py-1 bg-black/80 border border-accent-emerald/40 font-code-sm text-[9px] text-accent-emerald uppercase tracking-widest pointer-events-none">
+                            DRAG TO ORBIT 360° // 3D CORE
+                        </div>
                     </div>
-                    <div class="absolute bottom-3 right-3 px-3 py-1 bg-black/90 border border-accent-gold/60 text-accent-gold font-code-sm text-xs font-bold">
+                    <div class="absolute top-3 left-3 flex flex-wrap gap-2 pointer-events-none z-10">
+                        <span class="px-2.5 py-1 bg-black/85 border border-accent-emerald/50 text-accent-emerald font-code-sm text-[10px] font-bold uppercase tracking-widest">SOLIDITY // DEFI AUDIT</span>
+                        <span class="hidden sm:inline-block px-2.5 py-1 bg-black/85 border border-accent-cyan/50 text-accent-cyan font-code-sm text-[10px] uppercase tracking-widest">LAYERS 0–7 // 26 EVM</span>
+                    </div>
+                    <div aria-label="Audit Engine preview mode" class="absolute top-3 right-3 z-20 flex border border-accent-emerald/50 bg-black/85 backdrop-blur-sm overflow-hidden" role="group">
+                        <button class="core-toggle-btn is-active-emerald px-2.5 py-1 font-code-sm text-[9px] uppercase tracking-widest text-white/80 hover:text-white cursor-pointer" data-mode="ui" type="button">UI</button>
+                        <button class="core-toggle-btn px-2.5 py-1 font-code-sm text-[9px] uppercase tracking-widest text-accent-emerald hover:text-white cursor-pointer flex items-center gap-1" data-mode="3d" type="button">
+                            <span class="material-symbols-outlined text-[12px]">deployed_code</span>3D CORE
+                        </button>
+                    </div>
+                    <div class="absolute bottom-3 right-3 px-3 py-1 bg-black/90 border border-accent-gold/60 text-accent-gold font-code-sm text-xs font-bold pointer-events-none z-10">
                         $149 ONE-TIME &bull; $1.99 CLOUD
                     </div>
                 </div>
@@ -1200,6 +1277,39 @@ renderCatalog();
             statusEl.textContent = "USE DIRECT MAIL BUTTON →";
             statusEl.className = "font-code-sm text-[10px] text-error uppercase tracking-widest";
             submitText.textContent = "RETRY OR CLICK 'OPEN MAIL APP'";
+        });
+    });
+})();
+// ============================================================================
+// 4. INTERACTIVE FLAGSHIP 3D COLLECTOR CORES (LAZY-LOADED GLB TOGGLE)
+// ============================================================================
+(function initFlagship3DCores() {
+    document.querySelectorAll(".flagship-media-box").forEach(box => {
+        const uiImg = box.querySelector(".flagship-ui-img");
+        const coreWrap = box.querySelector(".flagship-core-wrap");
+        const viewer = box.querySelector("model-viewer");
+        const btns = box.querySelectorAll(".core-toggle-btn");
+        const activeCls = box.dataset.accent === "emerald" ? "is-active-emerald" : "is-active";
+        let glbLoaded = false;
+
+        btns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const mode = btn.dataset.mode;
+                btns.forEach(b => b.classList.remove("is-active", "is-active-emerald"));
+                btn.classList.add(activeCls);
+
+                if (mode === "3d") {
+                    if (!glbLoaded && viewer && viewer.dataset.glb) {
+                        viewer.setAttribute("src", viewer.dataset.glb);
+                        glbLoaded = true;
+                    }
+                    uiImg.classList.add("hidden");
+                    coreWrap.classList.remove("hidden");
+                } else {
+                    coreWrap.classList.add("hidden");
+                    uiImg.classList.remove("hidden");
+                }
+            });
         });
     });
 })();

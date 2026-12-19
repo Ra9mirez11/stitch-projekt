@@ -188,7 +188,8 @@
             opacity: 1;
         }
 
-        .profile-frame:hover img {
+        .profile-frame:hover img,
+        .profile-frame:hover video {
             animation: brutal-jitter 0.2s linear infinite;
         }
 
@@ -462,8 +463,14 @@
 <!-- Neural Scan Effects -->
 <div class="neural-scan-line animate-scan-vertical"></div>
 <div class="neural-glow-spot" id="neural-spotlight"></div>
-<div class="aspect-[3/4] overflow-hidden grayscale contrast-125 group-hover:grayscale-0 transition-all duration-1000 relative">
-<img alt="Štefan Bohumel professional portrait" class="w-full h-full object-cover relative z-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmij2f3R-r2bFhTszGC0NfLvYrcl5_tFH_NbiBI0Bcv5yB4yM7-lUIrAaAKht56IyF1FsIwhTWUQD26pe2K73XgXbmmbmFDD9Ocei1UD9l7__vsg23wrMTGuq0reteaV_dHLH8YrRCFH8Mh5Hz5FeTpTTfiWeUQEVq3FxlKF3FVb5Gy20BJ2YBx5vjVkSSnmqnbyCG5N644peurS4IZeGr3XRAdBTSZEm5meawHaEsQ5AIBfU92HgKR4TSKZU2Xm4hAtzpCf8C7S0">
+<div class="aspect-[3/4] overflow-hidden grayscale contrast-125 group-hover:grayscale-0 transition-all duration-1000 relative bg-black">
+<video aria-label="Štefan Bohumel living neural portrait" autoplay class="w-full h-full object-cover relative z-10" id="hero-portrait-video" loop muted playsinline poster="assets/vfx/hero_portrait.webp" preload="auto">
+<source src="assets/vfx/hero_portrait_loop.mp4" type="video/mp4">
+</video>
+<div class="absolute top-2.5 right-2.5 z-30 flex items-center gap-1.5 px-2 py-0.5 bg-black/75 border border-accent-cyan/40 backdrop-blur-sm pointer-events-none">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-cyan animate-pulse shadow-[0_0_6px_#00f5ff]"></span>
+<span class="font-code-sm text-[8px] text-accent-cyan tracking-widest uppercase">LIVE_NEURAL</span>
+</div>
 </div>
 </div>
 <div aria-label="Current Mission Status" class="mt-4 font-code-sm text-accent-cyan text-sm flex items-center gap-2 overflow-hidden bg-black/40 p-3 border border-white/10 focus-ring" tabindex="0">
@@ -843,6 +850,16 @@
             spotlight.style.left = `${x}px`;
             spotlight.style.top = `${y}px`;
         });
+    }
+
+    // Living neural portrait playback guard
+    const heroPortraitVideo = document.getElementById('hero-portrait-video');
+    if (heroPortraitVideo) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            heroPortraitVideo.pause();
+        } else {
+            heroPortraitVideo.play().catch(() => {});
+        }
     }
 </script>
 </body>

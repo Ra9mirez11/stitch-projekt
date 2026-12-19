@@ -367,7 +367,7 @@
 
 <script>
     // ============================================================================
-    // 1. CURATED CORE PROJECT REGISTRY (ALL 11 PROJECTS PERMANENTLY PRESERVED)
+    // 1. CURATED CORE PROJECT REGISTRY (ALL PROJECTS + 3D CYBER EMBLEMS & LOOPS)
     // ============================================================================
     const CURATED_PROJECTS = [
         {
@@ -377,12 +377,74 @@
             badge: 'APPSEC_CLI',
             category: ['SEC_AUDIT', 'AI_SYSTEMS', 'GITHUB_SYNC'],
             status: 'NPM_LIVE // v0.3.3',
-            image: 'https://repoxray.pages.dev/og-card.svg?v=2',
+            image: 'assets/vfx/repoxray_emblem.webp',
+            video: 'assets/vfx/repoxray_loop.mp4',
             description: 'Zero-dependency CLI, GitHub Action & Web scanner auditing AI Agent configs (MCP, Cursor, Claude Code, Windsurf), Supply Chain risks, and leaked secrets in <2s.',
             tags: ['TYPESCRIPT', 'AST_ENGINE', 'MCP_SECURITY', '0_DEPS'],
             primaryLink: { label: '[VIEW_SOURCE]', url: 'https://github.com/Ra9mirez11/repoxray', icon: 'code' },
             secondaryLink: { label: '[LIVE_SCANNER]', url: 'https://repoxray.pages.dev' },
             githubSynced: true,
+            stars: 0
+        },
+        {
+            id: 'shipgate-pro',
+            repoName: null,
+            title: 'ShipGate PRO',
+            badge: 'SAAS_APPSEC',
+            category: ['SEC_AUDIT', 'AI_SYSTEMS'],
+            status: 'LOCAL_STUDIO + API',
+            image: 'assets/vfx/shipgate_core.webp',
+            description: '30-check deterministic pre-launch security & auto-fix studio for Next.js, Supabase RLS, Stripe & AI apps (<50ms). Auto-Fix Packs, SARIF 2.1.0 & Apify Cloud API.',
+            tags: ['APPSEC', 'SUPABASE_RLS', 'AUTO_FIX', 'APIFY_API'],
+            primaryLink: { label: '[OPEN_STORE]', url: 'store.html', icon: 'storefront' },
+            secondaryLink: { label: '[LIVE_DEMO]', url: 'https://apify.com/ramirez911/shipgate-saas-security-auditor-api' },
+            githubSynced: false,
+            stars: 0
+        },
+        {
+            id: 'audit-engine-pro',
+            repoName: null,
+            title: 'Audit Engine PRO',
+            badge: 'DEFI_AUDIT',
+            category: ['SEC_AUDIT', 'WEB3_SOLANA'],
+            status: 'LAYERS_0_7 // 26 EVM',
+            image: 'assets/vfx/audit_engine_core.webp',
+            description: '8-layer local-first Solidity & DeFi audit platform combining Slither AST, 24 accounting detectors, ERC-7201 storage matrices, Halmos SMT & Foundry exploit PoCs.',
+            tags: ['SOLIDITY', 'HALMOS_SMT', 'FOUNDRY', 'DEFI_SEC'],
+            primaryLink: { label: '[OPEN_STORE]', url: 'store.html', icon: 'storefront' },
+            secondaryLink: { label: '[LIVE_DEMO]', url: 'https://apify.com/ramirez911/solidity-defi-smart-contract-auditor-api' },
+            githubSynced: false,
+            stars: 0
+        },
+        {
+            id: 'r9line',
+            repoName: 'R9Line',
+            title: 'R9Line',
+            badge: 'RUST_P2P',
+            category: ['SEC_AUDIT', 'GITHUB_SYNC'],
+            status: 'POST_QUANTUM // P2P',
+            image: 'assets/vfx/r9line_emblem.webp',
+            video: 'assets/vfx/r9line_loop.mp4',
+            description: 'Zero-trust post-quantum peer-to-peer voice & messaging protocol engineered in Rust with ML-KEM key exchange, encrypted NAT traversal, and zero central servers.',
+            tags: ['RUST', 'POST_QUANTUM', 'P2P_CRYPTO', 'ZERO_TRUST'],
+            primaryLink: { label: '[VIEW_SOURCE]', url: 'https://github.com/Ra9mirez11/R9Line', icon: 'code' },
+            secondaryLink: { label: '[REPO_NODE]', url: 'https://github.com/Ra9mirez11/R9Line' },
+            githubSynced: true,
+            stars: 0
+        },
+        {
+            id: 'apify-mcp-suite',
+            repoName: null,
+            title: 'Apify & MCP Suite',
+            badge: '14_CLOUD_APIS',
+            category: ['AI_SYSTEMS', 'SEC_AUDIT'],
+            status: 'APIFY_STORE // MCP',
+            image: 'assets/vfx/apify_mcp_emblem.webp',
+            description: '14 browserless production Apify Store Actors & unified Python MCP server (SEC Form D, EU TED/VIES/ARES/LEI, Multi-ATS, DNS/DMARC & Security Auditors).',
+            tags: ['MCP_SERVER', '14_APIS', 'OSINT', 'PAY_PER_EVENT'],
+            primaryLink: { label: '[API_CATALOG]', url: 'store.html#cloud-apis-section', icon: 'hub' },
+            secondaryLink: { label: '[APIFY_STORE]', url: 'https://apify.com/ramirez911' },
+            githubSynced: false,
             stars: 0
         },
         {
@@ -557,7 +619,8 @@
         const trimmed = url.trim();
         if (trimmed === '#') return '#';
         if (/^(https?:\/\/)/i.test(trimmed)) return trimmed;
-        if (/^[a-zA-Z0-9._-]+\.(png|jpg|jpeg|svg|webp)$/i.test(trimmed)) return trimmed;
+        if (/^(index|showcase|store|contact)\.html(#[a-zA-Z0-9_-]+)?$/i.test(trimmed)) return trimmed;
+        if (/^(assets\/vfx\/)?[a-zA-Z0-9._-]+\.(png|jpg|jpeg|svg|webp|mp4|webm)$/i.test(trimmed)) return trimmed;
         return null;
     }
 
@@ -605,11 +668,23 @@
         const safeStatus = escapeHtml(project.status || 'DEPLOYED_NODE');
         const safeDesc = escapeHtml(project.description);
         const safeImg = sanitizeUrl(project.image) || 'aegis-preview.png';
+        const safeVideo = sanitizeUrl(project.video);
         const primaryUrl = sanitizeUrl(project.primaryLink && project.primaryLink.url);
         const primaryLabel = escapeHtml((project.primaryLink && project.primaryLink.label) || '[VIEW_SOURCE]');
         const primaryIcon = escapeHtml((project.primaryLink && project.primaryLink.icon) || 'code');
         const secondaryUrl = sanitizeUrl(project.secondaryLink && project.secondaryLink.url);
         const secondaryLabel = escapeHtml((project.secondaryLink && project.secondaryLink.label) || '[LIVE_DEMO]');
+        const primaryIsExt = primaryUrl && /^https?:\/\//i.test(primaryUrl);
+        const secondaryIsExt = secondaryUrl && /^https?:\/\//i.test(secondaryUrl);
+
+        const mediaHtml = (isStageCard && safeVideo)
+            ? `<video aria-label="${safeTitle} animated 3D emblem" class="stage-card-video w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700" loop muted playsinline poster="${safeImg}" preload="metadata">
+                   <source src="${safeVideo}" type="video/mp4">
+               </video>
+               <span class="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1 px-1.5 py-0.5 bg-black/80 border border-primary-container/40 font-code-sm text-[8px] text-primary-container uppercase tracking-widest pointer-events-none">
+                   <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>3D_LOOP
+               </span>`
+            : `<img alt="${safeTitle} Preview" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700" loading="lazy" src="${safeImg}">`;
 
         const tagsHtml = (project.tags || []).slice(0, 4).map((t) => (
             `<span class="font-code-sm text-[10px] text-primary-container/90 bg-primary-container/10 border border-primary-container/25 px-2 py-0.5">${escapeHtml(t)}</span>`
@@ -622,7 +697,7 @@
             : `<span class="font-label-caps text-[9px] text-on-surface-variant/80 border border-outline-variant/40 px-2 py-0.5">${safeStatus}</span>`;
 
         const secondaryActionHtml = secondaryUrl
-            ? `<a class="flex items-center justify-center gap-1.5 font-label-caps text-[10px] bg-primary-container text-on-primary-fixed px-3 py-2.5 hover:brightness-110 transition-all font-bold" href="${secondaryUrl}" rel="noopener noreferrer" target="_blank">
+            ? `<a class="flex items-center justify-center gap-1.5 font-label-caps text-[10px] bg-primary-container text-on-primary-fixed px-3 py-2.5 hover:brightness-110 transition-all font-bold" href="${secondaryUrl}" ${secondaryIsExt ? 'rel="noopener noreferrer" target="_blank"' : ''}>
                    <span>${secondaryLabel}</span>
                    <span class="material-symbols-outlined text-[13px]">north_east</span>
                </a>`
@@ -644,14 +719,14 @@
                 <div class="hud-corner-br"></div>
                 <div class="absolute inset-0 data-overlay"></div>
 
-                <!-- Image Header with HUD Telemetry Bar -->
+                <!-- Image/Loop Header with HUD Telemetry Bar -->
                 <div class="h-48 bg-surface-container-high relative overflow-hidden shrink-0">
                     <div class="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-3.5 py-2 bg-background/90 backdrop-blur-md border-b border-primary-container/20">
                         <span class="font-code-sm text-[10px] text-primary-container font-bold tracking-widest">NODE_${nodeIndex}</span>
                         ${syncBadgeHtml}
                     </div>
-                    <img alt="${safeTitle} Preview" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700" loading="lazy" src="${safeImg}">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#121313] via-transparent to-transparent"></div>
+                    ${mediaHtml}
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#121313] via-transparent to-transparent pointer-events-none"></div>
                 </div>
 
                 <!-- Card Body -->
@@ -677,7 +752,7 @@
                             <span class="font-code-sm text-[9px] text-outline/70">${safeStatus}</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2.5">
-                            <a class="flex items-center justify-center gap-1.5 font-label-caps text-[10px] text-primary-container border border-primary-container/40 px-3 py-2.5 hover:bg-primary-container/15 transition-all" href="${primaryUrl || '#'}" ${primaryUrl && primaryUrl !== '#' ? 'rel="noopener noreferrer" target="_blank"' : ''}>
+                            <a class="flex items-center justify-center gap-1.5 font-label-caps text-[10px] text-primary-container border border-primary-container/40 px-3 py-2.5 hover:bg-primary-container/15 transition-all" href="${primaryUrl || '#'}" ${primaryIsExt ? 'rel="noopener noreferrer" target="_blank"' : ''}>
                                 <span class="material-symbols-outlined text-[14px]">${primaryIcon}</span>
                                 <span>${primaryLabel}</span>
                             </a>
@@ -707,9 +782,11 @@
         const stepX1 = isMobile ? 220 : 390;
         const stepX2 = isMobile ? 360 : 690;
 
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         slots.forEach((slot, idx) => {
             const offset = getCircularOffset(idx, activeIndex, count);
             const cardEl = slot.querySelector('.project-card-glass');
+            const vidEl = slot.querySelector('.stage-card-video');
 
             if (offset === 0) {
                 // Dead-center active card: 100% flat (rotateY 0deg, translateZ 0px) -> zero distortion, razor-sharp text
@@ -720,6 +797,7 @@
                 slot.style.pointerEvents = 'auto';
                 slot.style.cursor = 'default';
                 if (cardEl) cardEl.classList.add('project-card-center');
+                if (vidEl && !prefersReduced) vidEl.play().catch(() => {});
             } else if (Math.abs(offset) === 1) {
                 const dir = offset > 0 ? 1 : -1;
                 slot.style.transform = `translate3d(${dir * stepX1}px, 0px, -180px) rotateY(${-dir * 26}deg) scale(0.86)`;
@@ -729,6 +807,7 @@
                 slot.style.pointerEvents = 'auto';
                 slot.style.cursor = 'pointer';
                 if (cardEl) cardEl.classList.remove('project-card-center');
+                if (vidEl) vidEl.pause();
             } else if (Math.abs(offset) === 2) {
                 const dir = offset > 0 ? 1 : -1;
                 slot.style.transform = `translate3d(${dir * stepX2}px, 0px, -360px) rotateY(${-dir * 36}deg) scale(0.74)`;
@@ -738,6 +817,7 @@
                 slot.style.pointerEvents = 'auto';
                 slot.style.cursor = 'pointer';
                 if (cardEl) cardEl.classList.remove('project-card-center');
+                if (vidEl) vidEl.pause();
             } else {
                 const dir = offset > 0 ? 1 : -1;
                 slot.style.transform = `translate3d(${dir * (stepX2 + 180)}px, 0px, -520px) rotateY(${-dir * 42}deg) scale(0.6)`;
@@ -746,6 +826,7 @@
                 slot.style.zIndex = '1';
                 slot.style.pointerEvents = 'none';
                 if (cardEl) cardEl.classList.remove('project-card-center');
+                if (vidEl) vidEl.pause();
             }
         });
 
